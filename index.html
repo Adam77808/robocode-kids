@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 RoboCode Kids - Apprends à coder en jouant !</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --purple: #A06CD5;
+            --blue: #45B7D1;
+            --green: #7ED957;
+            --orange: #FF9F43;
+            --dark: #2D3436;
+            --light: #FFF9E6;
+            --shadow: 0 8px 32px rgba(0,0,0,0.15);
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); }
+            50% { transform: translateY(-100vh) rotate(180deg); }
+        }
+
+        /* Header */
+        header {
+            background: rgba(255,255,255,0.95);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--orange));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-display {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, var(--accent), var(--orange));
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Menu principal */
+        .main-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .menu-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .menu-card.quiz::before { background: linear-gradient(90deg, var(--blue), var(--secondary)); }
+        .menu-card.robot::before { background: linear-gradient(90deg, var(--green), var(--secondary)); }
+        .menu-card.maze::before { background: linear-gradient(90deg, var(--purple), var(--primary)); }
+        .menu-card.binary::before { background: linear-gradient(90deg, var(--orange), var(--accent)); }
+        .menu-card.sequence::before { background: linear-gradient(90deg, var(--primary), var(--purple)); }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz .card-icon { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); }
+        .robot .card-icon { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+        .maze .card-icon { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); }
+        .binary .card-icon { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+        .sequence .card-icon { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); }
+
+        .menu-card h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-card p {
+            color: #666;
+            font-family: 'Comic Neue', cursive;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .difficulty {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 1rem;
+            padding: 0.25rem 0.75rem;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .star { color: var(--accent); }
+        .star.empty { color: #ddd; }
+
+        /* Game screens */
+        .game-screen {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .game-title h2 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #e0e0e0, #d0d0d0);
+            transform: scale(1.05);
+        }
+
+        /* Quiz Game */
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .question-progress {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .progress-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.current {
+            background: linear-gradient(135deg, var(--blue), var(--secondary));
+            color: white;
+            transform: scale(1.2);
+        }
+
+        .progress-dot.correct {
+            background: var(--green);
+            color: white;
+        }
+
+        .progress-dot.wrong {
+            background: var(--primary);
+            color: white;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .question-card h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .question-image {
+            font-size: 4rem;
+            margin: 1rem 0;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 1.25rem;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .answer-btn:hover {
+            border-color: var(--blue);
+            transform: scale(1.03);
+        }
+
+        .answer-btn.correct {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+            animation: pulse 0.5s;
+        }
+
+        .answer-btn.wrong {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Robot Game */
+        .robot-game {
+            display: grid;
+            grid-template-columns: 1fr 250px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 800px) {
+            .robot-game {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-grid-container {
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .level-info {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .level-info h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .game-grid {
+            display: grid;
+            gap: 4px;
+            background: #333;
+            padding: 4px;
+            border-radius: 12px;
+            max-width: 100%;
+            aspect-ratio: 1;
+        }
+
+        .grid-cell {
+            background: #f9f9f9;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            aspect-ratio: 1;
+        }
+
+        .grid-cell.wall {
+            background: #555;
+        }
+
+        .grid-cell.goal {
+            background: linear-gradient(135deg, var(--accent), var(--orange));
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: inset 0 0 10px rgba(255,255,255,0.5); }
+            to { box-shadow: inset 0 0 20px rgba(255,255,255,0.8); }
+        }
+
+        .robot {
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .controls-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .controls-panel h4 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .direction-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dir-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dir-btn.arrow {
+            background: linear-gradient(135deg, var(--green), var(--secondary));
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dir-btn.arrow:hover {
+            transform: scale(1.1);
+        }
+
+        .dir-btn.arrow:active {
+            transform: scale(0.95);
+        }
+
+        .dir-btn.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .command-display {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 80px;
+            margin-bottom: 1rem;
+        }
+
+        .command-display h5 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .commands-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .command-arrow {
+            font-size: 1.2rem;
+            background: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .ctrl-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .ctrl-btn.play {
+            background: linear-gradient(135deg, var(--green), #5cb85c);
+            color: white;
+        }
+
+        .ctrl-btn.reset {
+            background: linear-gradient(135deg, var(--primary), #e55353);
+            color: white;
+        }
+
+        .ctrl-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Maze Game */
+        .maze-container {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 800px) {
+            .maze-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .maze-grid-wrapper {
+            background: linear-gradient(135deg, #F3E5F5, #E1BEE7);
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .maze-grid {
+            display: grid;
+            gap: 2px;
+            background: #6a1b9a;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .maze-cell {
+            background: #f5f5f5;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            aspect-ratio: 1;
+        }
+
+        .maze-cell.wall {
+            background: #6a1b9a;
+        }
+
+        .maze-cell.path {
+            background: #fff;
+        }
+
+        .maze-cell.visited {
+            background: #ce93d8;
+        }
+
+        .maze-cell.start {
+            background: linear-gradient(135deg, var(--green), var(--secondary));
+        }
+
+        .maze-cell.end {
+            background: linear-gradient(135deg, var(--accent), var(--orange));
+        }
+
+        .maze-controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .maze-instructions {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .maze-instructions p {
+            font-family: 'Comic Neue', cursive;
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .step-counter {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--purple);
+            margin: 1rem 0;
+        }
+
+        /* Binary Game */
+        .binary-game {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .binary-challenge {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .binary-challenge h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .target-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--orange);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+
+        .binary-display {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .bit-container {
+            text-align: center;
+        }
+
+        .bit-value {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .bit-btn {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            font-size: 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .bit-btn.off {
+            background: #e0e0e0;
+            color: #999;
+        }
+
+        .bit-btn.on {
+            background: linear-gradient(135deg, var(--orange), var(--primary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+
+        .bit-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .binary-result {
+            font-size: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .binary-result span {
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, var(--green), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .check-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Sequence Game */
+        .sequence-game {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .sequence-challenge {
+            background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .sequence-challenge h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .sequence-scenario {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 3rem;
+            margin: 1.5rem 0;
+        }
+
+        .sequence-arrow {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .action-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .action-card:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .action-card.selected {
+            border-color: var(--green);
+            background: #E8F5E9;
+        }
+
+        .action-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-card .label {
+            font-size: 0.95rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .selected-sequence {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-sequence h4 {
+            margin-bottom: 1rem;
+            color: #666;
+        }
+
+        .sequence-display {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 60px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .sequence-item {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sequence-item:hover {
+            background: #ffebee;
+        }
+
+        /* Feedback modal */
+        .feedback-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .feedback-modal.active {
+            display: flex;
+        }
+
+        .feedback-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .feedback-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-content h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-content p {
+            color: #666;
+            font-family: 'Comic Neue', cursive;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-btn {
+            background: linear-gradient(135deg, var(--green), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .feedback-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Print styles for worksheets */
+        @media print {
+            body {
+                background: white !important;
+            }
+            .bg-bubbles, header, .back-btn, .control-buttons {
+                display: none !important;
+            }
+            .game-screen {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+            .menu-card {
+                padding: 1.5rem;
+            }
+            .game-grid {
+                font-size: 1rem;
+            }
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            .binary-display {
+                gap: 0.25rem;
+            }
+            .bit-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-bubbles">
+        <div class="bubble" style="width: 80px; height: 80px; left: 10%; background: rgba(255,107,107,0.5); animation-delay: 0s;"></div>
+        <div class="bubble" style="width: 60px; height: 60px; left: 30%; background: rgba(78,205,196,0.5); animation-delay: 2s;"></div>
+        <div class="bubble" style="width: 100px; height: 100px; left: 50%; background: rgba(255,230,109,0.5); animation-delay: 4s;"></div>
+        <div class="bubble" style="width: 70px; height: 70px; left: 70%; background: rgba(160,108,213,0.5); animation-delay: 1s;"></div>
+        <div class="bubble" style="width: 90px; height: 90px; left: 85%; background: rgba(69,183,209,0.5); animation-delay: 3s;"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🤖</div>
+            <h1>RoboCode Kids</h1>
+        </div>
+        <div class="score-display">
+            <div class="score-badge">⭐ <span id="totalScore">0</span> points</div>
+        </div>
+    </header>
+
+    <!-- Main container -->
+    <div class="container">
+        <!-- Menu principal -->
+        <div id="mainMenu" class="main-menu">
+            <div class="menu-card quiz" onclick="startGame('quiz')">
+                <div class="card-icon">🧠</div>
+                <h2>Quiz Code</h2>
+                <p>Réponds aux questions sur le codage et la programmation !</p>
+                <div class="difficulty">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star empty">⭐</span>
+                </div>
+            </div>
+
+            <div class="menu-card robot" onclick="startGame('robot')">
+                <div class="card-icon">🤖</div>
+                <h2>Guide le Robot</h2>
+                <p>Programme le robot pour qu'il atteigne l'étoile !</p>
+                <div class="difficulty">
+                    <span class="star">⭐</span>
+                    <span class="star empty">⭐</span>
+                    <span class="star empty">⭐</span>
+                </div>
+            </div>
+
+            <div class="menu-card maze" onclick="startGame('maze')">
+                <div class="card-icon">🌀</div>
+                <h2>Labyrinthe</h2>
+                <p>Trouve le chemin le plus court pour sortir du labyrinthe !</p>
+                <div class="difficulty">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star empty">⭐</span>
+                </div>
+            </div>
+
+            <div class="menu-card binary" onclick="startGame('binary')">
+                <div class="card-icon">🔢</div>
+                <h2>Code Binaire</h2>
+                <p>Utilise les 0 et les 1 pour créer des nombres !</p>
+                <div class="difficulty">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                </div>
+            </div>
+
+            <div class="menu-card sequence" onclick="startGame('sequence')">
+                <div class="card-icon">🔄</div>
+                <h2>Si... Alors...</h2>
+                <p>Apprends les conditions : que fait le robot dans chaque situation ?</p>
+                <div class="difficulty">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star empty">⭐</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Game Screen -->
+        <div id="quizScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-title">
+                    <span style="font-size: 2.5rem;">🧠</span>
+                    <h2>Quiz Code</h2>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">← Retour</button>
+            </div>
+            <div class="quiz-container">
+                <div class="question-progress" id="quizProgress"></div>
+                <div class="question-card" id="questionCard">
+                    <div class="question-image" id="questionImage"></div>
+                    <h3 id="questionText"></h3>
+                </div>
+                <div class="answers-grid" id="answersGrid"></div>
+            </div>
+        </div>
+
+        <!-- Robot Game Screen -->
+        <div id="robotScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-title">
+                    <span style="font-size: 2.5rem;">🤖</span>
+                    <h2>Guide le Robot</h2>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">← Retour</button>
+            </div>
+            <div class="robot-game">
+                <div class="game-grid-container">
+                    <div class="level-info">
+                        <h3 id="robotLevelTitle">Niveau 1</h3>
+                        <p id="robotLevelDesc">Amène le robot jusqu'à l'étoile !</p>
+                    </div>
+                    <div class="game-grid" id="robotGrid"></div>
+                </div>
+                <div class="controls-panel">
+                    <h4>🎮 Commandes</h4>
+                    <div class="direction-pad">
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="addCommand('up')">⬆️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="addCommand('left')">⬅️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="addCommand('right')">➡️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="addCommand('down')">⬇️</button>
+                        <div class="dir-btn empty"></div>
+                    </div>
+                    <div class="command-display">
+                        <h5>📝 Ton programme :</h5>
+                        <div class="commands-list" id="commandsList"></div>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="ctrl-btn play" onclick="executeCommands()">▶️ Jouer</button>
+                        <button class="ctrl-btn reset" onclick="resetRobot()">🔄 Effacer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maze Game Screen -->
+        <div id="mazeScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-title">
+                    <span style="font-size: 2.5rem;">🌀</span>
+                    <h2>Labyrinthe</h2>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">← Retour</button>
+            </div>
+            <div class="maze-container">
+                <div class="maze-grid-wrapper">
+                    <div class="level-info">
+                        <h3 id="mazeLevelTitle">Niveau 1</h3>
+                    </div>
+                    <div class="maze-grid" id="mazeGrid"></div>
+                </div>
+                <div class="maze-controls">
+                    <div class="maze-instructions">
+                        <p>🎯 <strong>Mission :</strong> Utilise les flèches du clavier ou les boutons pour guider le personnage du 🟢 départ jusqu'à l'⭐ arrivée !</p>
+                    </div>
+                    <div class="step-counter">Pas : <span id="stepCount">0</span></div>
+                    <div class="direction-pad">
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="moveMaze('up')">⬆️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="moveMaze('left')">⬅️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="moveMaze('right')">➡️</button>
+                        <div class="dir-btn empty"></div>
+                        <button class="dir-btn arrow" onclick="moveMaze('down')">⬇️</button>
+                        <div class="dir-btn empty"></div>
+                    </div>
+                    <button class="ctrl-btn reset" onclick="resetMaze()" style="width: 100%; margin-top: 1rem;">🔄 Recommencer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Binary Game Screen -->
+        <div id="binaryScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-title">
+                    <span style="font-size: 2.5rem;">🔢</span>
+                    <h2>Code Binaire</h2>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">← Retour</button>
+            </div>
+            <div class="binary-game">
+                <div class="binary-challenge">
+                    <h3>🎯 Fabrique ce nombre avec les bits :</h3>
+                    <div class="target-number" id="targetNumber">5</div>
+                </div>
+                <div class="binary-display" id="binaryDisplay"></div>
+                <div class="binary-result">
+                    Ton nombre : <span id="currentBinaryValue">0</span>
+                </div>
+                <button class="check-btn" onclick="checkBinary()">✓ Vérifier</button>
+            </div>
+        </div>
+
+        <!-- Sequence Game Screen -->
+        <div id="sequenceScreen" class="game-screen">
+            <div class="game-header">
+                <div class="game-title">
+                    <span style="font-size: 2.5rem;">🔄</span>
+                    <h2>Si... Alors...</h2>
+                </div>
+                <button class="back-btn" onclick="backToMenu()">← Retour</button>
+            </div>
+            <div class="sequence-game">
+                <div class="sequence-challenge">
+                    <h3 id="sequenceQuestion">Si le robot voit un mur, que doit-il faire ?</h3>
+                    <div class="sequence-scenario" id="sequenceScenario">
+                        <span>🤖</span>
+                        <span class="sequence-arrow">➡️</span>
+                        <span>🧱</span>
+                    </div>
+                </div>
+                <div class="action-cards" id="actionCards"></div>
+                <button class="check-btn" onclick="checkSequence()">✓ Vérifier ma réponse</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="feedback-modal" id="feedbackModal">
+        <div class="feedback-content">
+            <div class="feedback-icon" id="feedbackIcon">🎉</div>
+            <h3 id="feedbackTitle">Bravo !</h3>
+            <p id="feedbackText">Tu as réussi !</p>
+            <button class="feedback-btn" id="feedbackBtn" onclick="closeFeedback()">Continuer</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let totalScore = 0;
+        let currentGame = null;
+
+        // Quiz state
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+
+        // Robot state
+        let robotLevel = 0;
+        let robotPos = { x: 0, y: 0 };
+        let robotCommands = [];
+        let robotLevels = [];
+
+        // Maze state
+        let mazeLevel = 0;
+        let mazePos = { x: 0, y: 0 };
+        let mazeSteps = 0;
+        let mazeLevels = [];
+
+        // Binary state
+        let targetBinaryNumber = 0;
+        let bits = [0, 0, 0, 0];
+
+        // Sequence state
+        let sequenceQuestions = [];
+        let currentSequenceIndex = 0;
+        let selectedAction = null;
+
+        // Initialize quiz questions
+        function initQuizQuestions() {
+            quizQuestions = [
+                {
+                    image: "🤖",
+                    question: "Comment appelle-t-on une liste d'instructions pour un robot ?",
+                    answers: ["Un programme", "Un dessin", "Une chanson", "Un livre"],
+                    correct: 0
+                },
+                {
+                    image: "⬆️➡️⬇️⬅️",
+                    question: "Pour faire avancer un robot, on utilise des...",
+                    answers: ["Couleurs", "Directions", "Musiques", "Images"],
+                    correct: 1
+                },
+                {
+                    image: "🔁",
+                    question: "Quand on répète une action plusieurs fois, c'est une...",
+                    answers: ["Boucle", "Ligne", "Carré", "Étoile"],
+                    correct: 0
+                },
+                {
+                    image: "0️⃣1️⃣",
+                    question: "L'ordinateur utilise seulement deux chiffres. Lesquels ?",
+                    answers: ["1 et 2", "0 et 1", "5 et 6", "8 et 9"],
+                    correct: 1
+                },
+                {
+                    image: "🐛",
+                    question: "Comment appelle-t-on une erreur dans un programme ?",
+                    answers: ["Un bug", "Un chat", "Un oiseau", "Un lapin"],
+                    correct: 0
+                },
+                {
+                    image: "🔀",
+                    question: "\"SI il pleut ALORS prendre un parapluie\" est une...",
+                    answers: ["Addition", "Condition", "Division", "Couleur"],
+                    correct: 1
+                },
+                {
+                    image: "📊",
+                    question: "Que veut dire le mot \"algorithme\" ?",
+                    answers: ["Une recette d'étapes", "Un animal", "Une planète", "Un sport"],
+                    correct: 0
+                },
+                {
+                    image: "💻",
+                    question: "Qui programme les ordinateurs ?",
+                    answers: ["Les cuisiniers", "Les programmeurs", "Les pilotes", "Les jardiniers"],
+                    correct: 1
+                }
+            ];
+        }
+
+        // Initialize robot levels
+        function initRobotLevels() {
+            robotLevels = [
+                {
+                    title: "Niveau 1 - Tout droit !",
+                    desc: "Amène le robot jusqu'à l'étoile en allant vers la droite.",
+                    grid: [
+                        ['R', '.', '.', '⭐']
+                    ],
+                    start: { x: 0, y: 0 },
+                    goal: { x: 3, y: 0 }
+                },
+                {
+                    title: "Niveau 2 - Tourne !",
+                    desc: "Le robot doit tourner pour attraper l'étoile.",
+                    grid: [
+                        ['R', '.', '.'],
+                        ['.', '.', '.'],
+                        ['.', '.', '⭐']
+                    ],
+                    start: { x: 0, y: 0 },
+                    goal: { x: 2, y: 2 }
+                },
+                {
+                    title: "Niveau 3 - Évite le mur !",
+                    desc: "Attention au mur ! Trouve le bon chemin.",
+                    grid: [
+                        ['R', '.', '.', '.'],
+                        ['.', '🧱', '🧱', '.'],
+                        ['.', '.', '.', '⭐']
+                    ],
+                    start: { x: 0, y: 0 },
+                    goal: { x: 3, y: 2 }
+                },
+                {
+                    title: "Niveau 4 - Le labyrinthe",
+                    desc: "Un chemin compliqué t'attend !",
+                    grid: [
+                        ['R', '.', '🧱', '.', '.'],
+                        ['🧱', '.', '🧱', '.', '🧱'],
+                        ['.', '.', '.', '.', '.'],
+                        ['.', '🧱', '🧱', '🧱', '.'],
+                        ['.', '.', '.', '.', '⭐']
+                    ],
+                    start: { x: 0, y: 0 },
+                    goal: { x: 4, y: 4 }
+                }
+            ];
+        }
+
+        // Initialize maze levels
+        function initMazeLevels() {
+            mazeLevels = [
+                {
+                    title: "Niveau 1 - Premier labyrinthe",
+                    grid: [
+                        ['S', '.', '.', '🧱', '.'],
+                        ['🧱', '🧱', '.', '🧱', '.'],
+                        ['.', '.', '.', '.', '.'],
+                        ['.', '🧱', '🧱', '🧱', '.'],
+                        ['.', '.', '.', '.', 'E']
+                    ],
+                    start: { x: 0, y: 0 },
+                    end: { x: 4, y: 4 }
+                },
+                {
+                    title: "Niveau 2 - Plus difficile !",
+                    grid: [
+                        ['S', '.', '🧱', '.', '.', '.'],
+                        ['🧱', '.', '🧱', '.', '🧱', '.'],
+                        ['.', '.', '.', '.', '🧱', '.'],
+                        ['.', '🧱', '🧱', '.', '.', '.'],
+                        ['.', '.', '.', '🧱', '🧱', '.'],
+                        ['🧱', '🧱', '.', '.', '.', 'E']
+                    ],
+                    start: { x: 0, y: 0 },
+                    end: { x: 5, y: 5 }
+                },
+                {
+                    title: "Niveau 3 - Expert !",
+                    grid: [
+                        ['S', '.', '.', '🧱', '.', '.', '.'],
+                        ['🧱', '🧱', '.', '🧱', '.', '🧱', '.'],
+                        ['.', '.', '.', '.', '.', '🧱', '.'],
+                        ['.', '🧱', '🧱', '🧱', '.', '.', '.'],
+                        ['.', '.', '.', '🧱', '🧱', '🧱', '.'],
+                        ['🧱', '🧱', '.', '.', '.', '.', '.'],
+                        ['.', '.', '.', '🧱', '.', '🧱', 'E']
+                    ],
+                    start: { x: 0, y: 0 },
+                    end: { x: 6, y: 6 }
+                }
+            ];
+        }
+
+        // Initialize sequence questions
+        function initSequenceQuestions() {
+            sequenceQuestions = [
+                {
+                    question: "SI le robot voit un MUR, que doit-il faire ?",
+                    scenario: ["🤖", "➡️", "🧱"],
+                    actions: [
+                        { icon: "⬆️", label: "Avancer", correct: false },
+                        { icon: "🔄", label: "Tourner", correct: true },
+                        { icon: "💤", label: "Dormir", correct: false },
+                        { icon: "🎵", label: "Chanter", correct: false }
+                    ]
+                },
+                {
+                    question: "SI le robot trouve une ÉTOILE, que doit-il faire ?",
+                    scenario: ["🤖", "➡️", "⭐"],
+                    actions: [
+                        { icon: "🏃", label: "Fuir", correct: false },
+                        { icon: "🛑", label: "S'arrêter", correct: false },
+                        { icon: "🎉", label: "Célébrer et ramasser", correct: true },
+                        { icon: "😴", label: "Dormir", correct: false }
+                    ]
+                },
+                {
+                    question: "SI le chemin est LIBRE, que doit faire le robot ?",
+                    scenario: ["🤖", "➡️", "🟩"],
+                    actions: [
+                        { icon: "⬆️", label: "Avancer", correct: true },
+                        { icon: "⏹️", label: "S'arrêter", correct: false },
+                        { icon: "🔙", label: "Reculer", correct: false },
+                        { icon: "💃", label: "Danser", correct: false }
+                    ]
+                },
+                {
+                    question: "SI le robot a FAIM (batterie faible), que doit-il faire ?",
+                    scenario: ["🤖", "🪫", "⚡"],
+                    actions: [
+                        { icon: "🏃", label: "Courir vite", correct: false },
+                        { icon: "🔌", label: "Se recharger", correct: true },
+                        { icon: "🎮", label: "Jouer", correct: false },
+                        { icon: "📺", label: "Regarder la TV", correct: false }
+                    ]
+                },
+                {
+                    question: "SI il fait NUIT, que doit faire le robot pour voir ?",
+                    scenario: ["🤖", "🌙", "❓"],
+                    actions: [
+                        { icon: "😴", label: "Dormir", correct: false },
+                        { icon: "🔦", label: "Allumer sa lampe", correct: true },
+                        { icon: "🏃", label: "Courir", correct: false },
+                        { icon: "🎵", label: "Chanter", correct: false }
+                    ]
+                }
+            ];
+        }
+
+        // Start a game
+        function startGame(game) {
+            currentGame = game;
+            document.getElementById('mainMenu').style.display = 'none';
+            
+            switch(game) {
+                case 'quiz':
+                    initQuizQuestions();
+                    currentQuestionIndex = 0;
+                    quizScore = 0;
+                    document.getElementById('quizScreen').classList.add('active');
+                    renderQuizQuestion();
+                    break;
+                case 'robot':
+                    initRobotLevels();
+                    robotLevel = 0;
+                    robotCommands = [];
+                    document.getElementById('robotScreen').classList.add('active');
+                    renderRobotLevel();
+                    break;
+                case 'maze':
+                    initMazeLevels();
+                    mazeLevel = 0;
+                    mazeSteps = 0;
+                    document.getElementById('mazeScreen').classList.add('active');
+                    renderMazeLevel();
+                    break;
+                case 'binary':
+                    bits = [0, 0, 0, 0];
+                    generateBinaryChallenge();
+                    document.getElementById('binaryScreen').classList.add('active');
+                    renderBinaryDisplay();
+                    break;
+                case 'sequence':
+                    initSequenceQuestions();
+                    currentSequenceIndex = 0;
+                    selectedAction = null;
+                    document.getElementById('sequenceScreen').classList.add('active');
+                    renderSequenceQuestion();
+                    break;
+            }
+        }
+
+        // Back to menu
+        function backToMenu() {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('mainMenu').style.display = 'grid';
+            currentGame = null;
+        }
+
+        // Update total score
+        function updateScore(points) {
+            totalScore += points;
+            document.getElementById('totalScore').textContent = totalScore;
+        }
+
+        // Show feedback modal
+        function showFeedback(success, title, text, callback) {
+            const modal = document.getElementById('feedbackModal');
+            document.getElementById('feedbackIcon').textContent = success ? '🎉' : '😅';
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackText').textContent = text;
+            document.getElementById('feedbackBtn').onclick = () => {
+                modal.classList.remove('active');
+                if (callback) callback();
+            };
+            modal.classList.add('active');
+        }
+
+        function closeFeedback() {
+            document.getElementById('feedbackModal').classList.remove('active');
+        }
+
+        // ========== QUIZ GAME ==========
+        function renderQuizQuestion() {
+            const progressHtml = quizQuestions.map((_, i) => {
+                let className = 'progress-dot';
+                if (i === currentQuestionIndex) className += ' current';
+                else if (i < currentQuestionIndex) className += ' correct';
+                return `<div class="${className}">${i + 1}</div>`;
+            }).join('');
+            document.getElementById('quizProgress').innerHTML = progressHtml;
+
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('questionImage').textContent = q.image;
+            document.getElementById('questionText').textContent = q.question;
+
+            const answersHtml = q.answers.map((answer, i) => 
+                `<button class="answer-btn" onclick="checkQuizAnswer(${i})">${answer}</button>`
+            ).join('');
+            document.getElementById('answersGrid').innerHTML = answersHtml;
+        }
+
+        function checkQuizAnswer(index) {
+            const q = quizQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) btn.classList.add('correct');
+                else if (i === index) btn.classList.add('wrong');
+            });
+
+            if (index === q.correct) {
+                quizScore++;
+                updateScore(10);
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    renderQuizQuestion();
+                } else {
+                    showFeedback(
+                        quizScore >= quizQuestions.length / 2,
+                        quizScore === quizQuestions.length ? 'Parfait ! 🌟' : 'Bien joué !',
+                        `Tu as eu ${quizScore}/${quizQuestions.length} bonnes réponses !`,
+                        backToMenu
+                    );
+                }
+            }, 1000);
+        }
+
+        // ========== ROBOT GAME ==========
+        function renderRobotLevel() {
+            const level = robotLevels[robotLevel];
+            document.getElementById('robotLevelTitle').textContent = level.title;
+            document.getElementById('robotLevelDesc').textContent = level.desc;
+
+            const grid = document.getElementById('robotGrid');
+            grid.style.gridTemplateColumns = `repeat(${level.grid[0].length}, 1fr)`;
+            
+            robotPos = { ...level.start };
+            renderRobotGrid();
+            document.getElementById('commandsList').innerHTML = '';
+            robotCommands = [];
+        }
+
+        function renderRobotGrid() {
+            const level = robotLevels[robotLevel];
+            let html = '';
+            
+            for (let y = 0; y < level.grid.length; y++) {
+                for (let x = 0; x < level.grid[y].length; x++) {
+                    const cell = level.grid[y][x];
+                    let className = 'grid-cell';
+                    let content = '';
+                    
+                    if (cell === '🧱') {
+                        className += ' wall';
+                    } else if (cell === '⭐' || (x === level.goal.x && y === level.goal.y)) {
+                        className += ' goal';
+                        content = '⭐';
+                    }
+                    
+                    if (x === robotPos.x && y === robotPos.y) {
+                        content = '<span class="robot">🤖</span>';
+                    }
+                    
+                    html += `<div class="${className}">${content}</div>`;
+                }
+            }
+            
+            document.getElementById('robotGrid').innerHTML = html;
+        }
+
+        function addCommand(direction) {
+            const arrows = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' };
+            robotCommands.push(direction);
+            
+            const commandsList = document.getElementById('commandsList');
+            commandsList.innerHTML += `<span class="command-arrow">${arrows[direction]}</span>`;
+        }
+
+        function resetRobot() {
+            robotCommands = [];
+            document.getElementById('commandsList').innerHTML = '';
+            robotPos = { ...robotLevels[robotLevel].start };
+            renderRobotGrid();
+        }
+
+        async function executeCommands() {
+            const level = robotLevels[robotLevel];
+            robotPos = { ...level.start };
+            renderRobotGrid();
+
+            for (const cmd of robotCommands) {
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                let newX = robotPos.x;
+                let newY = robotPos.y;
+                
+                switch(cmd) {
+                    case 'up': newY--; break;
+                    case 'down': newY++; break;
+                    case 'left': newX--; break;
+                    case 'right': newX++; break;
+                }
+
+                // Check bounds
+                if (newY < 0 || newY >= level.grid.length || newX < 0 || newX >= level.grid[0].length) {
+                    continue;
+                }
+
+                // Check wall
+                if (level.grid[newY][newX] === '🧱') {
+                    continue;
+                }
+
+                robotPos = { x: newX, y: newY };
+                renderRobotGrid();
+            }
+
+            // Check if reached goal
+            if (robotPos.x === level.goal.x && robotPos.y === level.goal.y) {
+                updateScore(20);
+                robotLevel++;
+                if (robotLevel < robotLevels.length) {
+                    showFeedback(true, 'Bravo ! 🎉', 'Tu as guidé le robot jusqu\'à l\'étoile !', () => {
+                        renderRobotLevel();
+                    });
+                } else {
+                    showFeedback(true, 'Champion ! 🏆', 'Tu as terminé tous les niveaux !', backToMenu);
+                }
+            } else {
+                showFeedback(false, 'Presque !', 'Le robot n\'a pas atteint l\'étoile. Réessaie !', null);
+            }
+        }
+
+        // ========== MAZE GAME ==========
+        function renderMazeLevel() {
+            const level = mazeLevels[mazeLevel];
+            document.getElementById('mazeLevelTitle').textContent = level.title;
+
+            const grid = document.getElementById('mazeGrid');
+            grid.style.gridTemplateColumns = `repeat(${level.grid[0].length}, 1fr)`;
+            
+            mazePos = { ...level.start };
+            mazeSteps = 0;
+            document.getElementById('stepCount').textContent = '0';
+            renderMazeGrid();
+        }
+
+        function renderMazeGrid() {
+            const level = mazeLevels[mazeLevel];
+            let html = '';
+            
+            for (let y = 0; y < level.grid.length; y++) {
+                for (let x = 0; x < level.grid[y].length; x++) {
+                    const cell = level.grid[y][x];
+                    let className = 'maze-cell';
+                    let content = '';
+                    
+                    if (cell === '🧱') {
+                        className += ' wall';
+                    } else if (cell === 'S') {
+                        className += ' start path';
+                    } else if (cell === 'E') {
+                        className += ' end path';
+                        content = '⭐';
+                    } else {
+                        className += ' path';
+                    }
+                    
+                    if (x === mazePos.x && y === mazePos.y) {
+                        content = '🐱';
+                    }
+                    
+                    html += `<div class="${className}">${content}</div>`;
+                }
+            }
+            
+            document.getElementById('mazeGrid').innerHTML = html;
+        }
+
+        function moveMaze(direction) {
+            const level = mazeLevels[mazeLevel];
+            let newX = mazePos.x;
+            let newY = mazePos.y;
+            
+            switch(direction) {
+                case 'up': newY--; break;
+                case 'down': newY++; break;
+                case 'left': newX--; break;
+                case 'right': newX++; break;
+            }
+
+            // Check bounds
+            if (newY < 0 || newY >= level.grid.length || newX < 0 || newX >= level.grid[0].length) {
+                return;
+            }
+
+            // Check wall
+            if (level.grid[newY][newX] === '🧱') {
+                return;
+            }
+
+            mazePos = { x: newX, y: newY };
+            mazeSteps++;
+            document.getElementById('stepCount').textContent = mazeSteps;
+            renderMazeGrid();
+
+            // Check if reached end
+            if (mazePos.x === level.end.x && mazePos.y === level.end.y) {
+                updateScore(15);
+                mazeLevel++;
+                if (mazeLevel < mazeLevels.length) {
+                    showFeedback(true, 'Génial ! 🌟', `Tu as trouvé la sortie en ${mazeSteps} pas !`, () => {
+                        renderMazeLevel();
+                    });
+                } else {
+                    showFeedback(true, 'Maître du labyrinthe ! 🏆', 'Tu as terminé tous les labyrinthes !', backToMenu);
+                }
+            }
+        }
+
+        function resetMaze() {
+            const level = mazeLevels[mazeLevel];
+            mazePos = { ...level.start };
+            mazeSteps = 0;
+            document.getElementById('stepCount').textContent = '0';
+            renderMazeGrid();
+        }
+
+        // Keyboard controls for maze
+        document.addEventListener('keydown', (e) => {
+            if (currentGame === 'maze') {
+                switch(e.key) {
+                    case 'ArrowUp': moveMaze('up'); break;
+                    case 'ArrowDown': moveMaze('down'); break;
+                    case 'ArrowLeft': moveMaze('left'); break;
+                    case 'ArrowRight': moveMaze('right'); break;
+                }
+            }
+        });
+
+        // ========== BINARY GAME ==========
+        function generateBinaryChallenge() {
+            targetBinaryNumber = Math.floor(Math.random() * 16); // 0-15
+            document.getElementById('targetNumber').textContent = targetBinaryNumber;
+            bits = [0, 0, 0, 0];
+        }
+
+        function renderBinaryDisplay() {
+            const values = [8, 4, 2, 1];
+            let html = '';
+            
+            for (let i = 0; i < 4; i++) {
+                html += `
+                    <div class="bit-container">
+                        <div class="bit-value">${values[i]}</div>
+                        <button class="bit-btn ${bits[i] ? 'on' : 'off'}" onclick="toggleBit(${i})">
+                            ${bits[i]}
+                        </button>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('binaryDisplay').innerHTML = html;
+            updateBinaryValue();
+        }
+
+        function toggleBit(index) {
+            bits[index] = bits[index] ? 0 : 1;
+            renderBinaryDisplay();
+        }
+
+        function updateBinaryValue() {
+            const values = [8, 4, 2, 1];
+            let total = 0;
+            for (let i = 0; i < 4; i++) {
+                total += bits[i] * values[i];
+            }
+            document.getElementById('currentBinaryValue').textContent = total;
+        }
+
+        function checkBinary() {
+            const values = [8, 4, 2, 1];
+            let total = 0;
+            for (let i = 0; i < 4; i++) {
+                total += bits[i] * values[i];
+            }
+
+            if (total === targetBinaryNumber) {
+                updateScore(15);
+                showFeedback(true, 'Excellent ! 🔢', `${targetBinaryNumber} en binaire c'est ${bits.join('')} !`, () => {
+                    generateBinaryChallenge();
+                    renderBinaryDisplay();
+                });
+            } else {
+                showFeedback(false, 'Pas tout à fait...', `Tu as fait ${total}, mais il fallait ${targetBinaryNumber}. Réessaie !`, null);
+            }
+        }
+
+        // ========== SEQUENCE GAME ==========
+        function renderSequenceQuestion() {
+            const q = sequenceQuestions[currentSequenceIndex];
+            document.getElementById('sequenceQuestion').textContent = q.question;
+            
+            const scenarioHtml = q.scenario.map((item, i) => {
+                if (i > 0 && i < q.scenario.length) {
+                    return `<span class="sequence-arrow">${item}</span>`;
+                }
+                return `<span>${item}</span>`;
+            }).join('');
+            document.getElementById('sequenceScenario').innerHTML = 
+                `<span>${q.scenario[0]}</span><span class="sequence-arrow">${q.scenario[1]}</span><span>${q.scenario[2]}</span>`;
+
+            const actionsHtml = q.actions.map((action, i) => `
+                <div class="action-card" onclick="selectAction(${i})" id="action-${i}">
+                    <div class="icon">${action.icon}</div>
+                    <div class="label">${action.label}</div>
+                </div>
+            `).join('');
+            document.getElementById('actionCards').innerHTML = actionsHtml;
+            selectedAction = null;
+        }
+
+        function selectAction(index) {
+            document.querySelectorAll('.action-card').forEach((card, i) => {
+                card.classList.toggle('selected', i === index);
+            });
+            selectedAction = index;
+        }
+
+        function checkSequence() {
+            if (selectedAction === null) {
+                showFeedback(false, 'Oups !', 'Choisis une action d\'abord !', null);
+                return;
+            }
+
+            const q = sequenceQuestions[currentSequenceIndex];
+            if (q.actions[selectedAction].correct) {
+                updateScore(15);
+                currentSequenceIndex++;
+                if (currentSequenceIndex < sequenceQuestions.length) {
+                    showFeedback(true, 'Super ! 🎯', 'C\'est la bonne action !', () => {
+                        renderSequenceQuestion();
+                    });
+                } else {
+                    showFeedback(true, 'Champion des conditions ! 🏆', 'Tu comprends bien les SI... ALORS... !', backToMenu);
+                }
+            } else {
+                showFeedback(false, 'Pas tout à fait...', 'Réfléchis : que ferait un robot intelligent ?', null);
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            // Initialize all games
+            initQuizQuestions();
+            initRobotLevels();
+            initMazeLevels();
+            initSequenceQuestions();
+        };
+    </script>
+</body>
+</html>
